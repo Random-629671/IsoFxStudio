@@ -120,7 +120,7 @@ Once simulation checks pass, visual captures render across configurable presets:
 
 ### 4. Token-Lean Bridge & Zero-Reload Tuning
 
-- **Compact by default:** `detail: "compact"` cuts status and audit JSON payloads by **87%–98.9%**. Payloads exceeding `40000` bytes automatically spill to `.isofx/responses/` instead of flooding agent context.
+- **Compact by default:** `detail: "compact"` cuts status and audit JSON payloads by **87%–98.9%**. Heavy diagnostics exceeding `40000` bytes spill pretty-printed JSON to `.isofx/responses/`, while catalog/source read tools (`inspect_api_and_catalog`, `read_fx_asset`, `inspect_definition_source`) allow up to `160000` bytes inline so web-only agents never get stuck on local file paths.
 - **Zero-reload shader tuning:** `live_update_uniforms` pushes `float`, `int`, `color`, and `vector` edits straight to the mounted `IsoFxPreviewWindow` without triggering a Unity Domain Reload.
 - **Stress-tested transport:** Passes **50/50** stress cycles across both mock and live Unity bridges (`npm run stress:mock`, `npm run stress:live`).
 

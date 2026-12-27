@@ -63,9 +63,9 @@ namespace FxStudio.Editor.Mcp {
                 root["toolGroups"] = BuildToolGroupsCatalog(string.Empty);
                 root["workflow"] = new List<object> {
                     "1. scaffold_fx { name, category?, templateType?, overwrite? }",
-                    "2. write_fx_assets_batch (optional atomic edit) -> apply_and_verify { fxId }",
-                    "3. render { fxId, mode: 'contact_sheet', autoFrameBounds: true } (inspect with get_fx_status { fxId, auditProfile: 'Strict' })",
-                    "4. bake_prefab { fxId } (or export_media { fxId, mode: 'video|debug|reel' })"
+                    "2. write_fx_assets_batch (atomic edit) -> compile_and_audit { fxId }",
+                    "3. captureTimelineStrip / captureAll / capture_window { fxId, autoFrameBounds: true } (inspect with get_fx_status { fxId, auditProfile: 'Strict' })",
+                    "4. bake_prefab { fxId } (or export_comparison_video / export_debug / export_showcase_reel)"
                 };
                 root["hint"] = "Pass section='builders'|'shaders'|'meshes'|'shapes'|'scripting'|'budgets'|'stage'|'recipes' (comma-separated or 'all') or query='<term>'. section='builders' returns only DSL builders + ergonomic archetype helpers.";
                 return FxJson.Stringify(root, pretty: false);
@@ -174,6 +174,8 @@ namespace FxStudio.Editor.Mcp {
                     "metricsbudgets" => "budgets",
                     "quickrecipes" => "recipes",
                     "quick_recipes" => "recipes",
+                    "presets" => "builders",
+                    "examples" => "recipes",
                     _ => lower
                 };
 

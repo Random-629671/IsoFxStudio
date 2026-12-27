@@ -16,6 +16,7 @@ import { BridgeCallOptions, BridgeProgressInfo, UnityBridge } from "./unityBridg
 
 const KEEP_ALIVE_HEARTBEAT_MS = 2_500;
 const DEFAULT_MAX_INLINE_JSON_BYTES = 40_000;
+const DEFAULT_MAX_CATALOG_INLINE_BYTES = 160_000;
 
 const DETAIL_SCHEMA = z
     .enum(["compact", "full"])
@@ -378,7 +379,13 @@ server.registerTool(
             const res = await runWithKeepAlive("read_fx_asset", extra as ToolExtraContext, callOpts =>
                 bridge.readFxAsset(args, callOpts)
             );
-            return buildJsonToolResponse(res);
+            return buildJsonToolResponse(
+                "read_fx_asset",
+                res,
+                res,
+                "compact",
+                Math.max(resolveMaxInlineJsonBytes(), DEFAULT_MAX_CATALOG_INLINE_BYTES)
+            );
         } catch (err) {
             return buildErrorToolResponse("read_fx_asset", err);
         }
@@ -633,7 +640,13 @@ server.registerTool(
             const res = await runWithKeepAlive("inspect_definition_source", extra as ToolExtraContext, callOpts =>
                 bridge.inspectDefinitionSource(args, callOpts)
             );
-            return buildJsonToolResponse(res);
+            return buildJsonToolResponse(
+                "inspect_definition_source",
+                res,
+                res,
+                "compact",
+                Math.max(resolveMaxInlineJsonBytes(), DEFAULT_MAX_CATALOG_INLINE_BYTES)
+            );
         } catch (err) {
             return buildErrorToolResponse("inspect_definition_source", err);
         }
@@ -947,7 +960,7 @@ server.registerTool(
     {
         title: "Inspect IsoFx DSL API & Asset Catalog",
         description:
-            "Returns the FxStudio API surface, authoringGuidelines (spatial anchor heights, builder offset gotchas, Mesh3D pivots, ground decal/quad masking rules, FxPreviewMode/isProjectile, Custom-Shader-First policy), dslBuilders, customDirectory, scripting, customShaderSandbox, customShaders, customShape2DBuilder, svgPathSubset, customMesh3DBuilder, coreMeshes3D, coreShapes2D, stageProfiles, emitterPresets, palettes, scaffoldTemplates, enums, referenceDefinitions, and budgets.",
+            "Returns the FxStudio API surface, dslBuilders, archetypeHelpers, authoringGuidelines, customShaderSandbox, customShape2DBuilder, svgPathSubset, customMesh3DBuilder, scripting, stageProfiles, enums, quickRecipes, budgetPolicies, and fxMetricsBudgets.",
         inputSchema: {
             query: z
                 .string()
@@ -956,7 +969,7 @@ server.registerTool(
             section: z
                 .string()
                 .optional()
-                .describe("Optional section filter: 'all', 'builders', 'shaders', 'meshes', 'shapes', 'presets', 'scripting', 'budgets', 'stage', 'examples', or comma-separated sections."),
+                .describe("Optional section filter: 'all', 'builders', 'shaders', 'meshes', 'shapes', 'scripting', 'budgets', 'stage', 'recipes', or comma-separated sections. Omit for lightweight index."),
             includeLegacyRecipes: z
                 .boolean()
                 .optional()
@@ -974,7 +987,13 @@ server.registerTool(
                     callOpts
                 )
             );
-            return buildJsonToolResponse(catalog);
+            return buildJsonToolResponse(
+                "inspect_api_and_catalog",
+                catalog,
+                catalog,
+                "compact",
+                Math.max(resolveMaxInlineJsonBytes(), DEFAULT_MAX_CATALOG_INLINE_BYTES)
+            );
         } catch (err) {
             return buildErrorToolResponse("inspect_api_and_catalog", err);
         }
@@ -1272,7 +1291,7 @@ function spillJsonToDisk(toolName: string, rawData: unknown): string | null {
         const safeTool = toolName.replace(/[^a-z0-9_-]/gi, "_");
         const fileName = `${safeTool}_${Date.now()}.json`;
         const fullPath = path.join(spillDir, fileName);
-        fs.writeFileSync(fullPath, JSON.stringify(rawData), "utf8");
+        fs.writeFileSync(fullPath, JSON.stringify(rawData, null, 2), "utf8");
         return fullPath;
     } catch {
         return null;
@@ -1283,14 +1302,15 @@ function buildJsonToolResponse(
     toolNameOrData: string | unknown,
     compactData?: unknown,
     rawData?: unknown,
-    detail: DetailMode = "compact"
+    detail: DetailMode = "compact",
+    maxBytesOverride?: number
 ) {
     const isSimple = arguments.length === 1;
     const toolName = isSimple ? "response" : String(toolNameOrData);
     const primary = isSimple ? toolNameOrData : compactData;
     const full = isSimple ? toolNameOrData : (rawData ?? compactData);
 
-    const maxBytes = resolveMaxInlineJsonBytes();
+    const maxBytes = maxBytesOverride ?? resolveMaxInlineJsonBytes();
     const serialized = JSON.stringify(primary);
     const byteLen = Buffer.byteLength(serialized, "utf8");
 
@@ -1306,33 +1326,42 @@ function buildJsonToolResponse(
     }
 
     const spillPath = spillJsonToDisk(toolName, detail === "full" ? full : primary);
-    const fallbackObj =
+    const primaryRecord =
         primary && typeof primary === "object" && !Array.isArray(primary)
-            ? {
-                  truncated: true,
-                  inlineBytes: byteLen,
-                  maxInlineBytes: maxBytes,
-                  fullOutputPath: spillPath,
-                  note: "Output exceeded inline JSON budget; read fullOutputPath with bounded slices/search or narrow your query (e.g. pass a single fxId/section).",
-                  summary: (primary as Record<string, unknown>).summary,
-                  status: (primary as Record<string, unknown>).status,
-                  passed: (primary as Record<string, unknown>).passed,
-                  fxId: (primary as Record<string, unknown>).fxId,
-                  count: (primary as Record<string, unknown>).count,
-                  errorCount: (primary as Record<string, unknown>).errorCount,
-                  warningCount: (primary as Record<string, unknown>).warningCount,
-                  compilerErrors: (primary as Record<string, unknown>).compilerErrors,
-                  issues: Array.isArray((primary as Record<string, unknown>).issues)
-                      ? ((primary as Record<string, unknown>).issues as unknown[]).slice(0, 12)
-                      : undefined
-              }
-            : {
-                  truncated: true,
-                  inlineBytes: byteLen,
-                  maxInlineBytes: maxBytes,
-                  fullOutputPath: spillPath,
-                  preview: serialized.slice(0, Math.min(2000, maxBytes))
-              };
+            ? (primary as Record<string, unknown>)
+            : null;
+    const dataRecord =
+        primaryRecord?.data && typeof primaryRecord.data === "object" && !Array.isArray(primaryRecord.data)
+            ? (primaryRecord.data as Record<string, unknown>)
+            : null;
+    const fallbackObj = primaryRecord
+        ? {
+              truncated: true,
+              inlineBytes: byteLen,
+              maxInlineBytes: maxBytes,
+              fullOutputPath: spillPath,
+              availableKeys: Object.keys(primaryRecord).slice(0, 24),
+              dataKeys: dataRecord ? Object.keys(dataRecord).slice(0, 24) : undefined,
+              note: "Output exceeded inline JSON budget. Narrow your query (e.g. pass a single section, query filter, or fxId). If you have local file access, you can also read fullOutputPath with bounded slices/search.",
+              summary: primaryRecord.summary,
+              status: primaryRecord.status,
+              passed: primaryRecord.passed,
+              fxId: primaryRecord.fxId,
+              count: primaryRecord.count,
+              errorCount: primaryRecord.errorCount,
+              warningCount: primaryRecord.warningCount,
+              compilerErrors: primaryRecord.compilerErrors,
+              issues: Array.isArray(primaryRecord.issues)
+                  ? primaryRecord.issues.slice(0, 12)
+                  : undefined
+          }
+        : {
+              truncated: true,
+              inlineBytes: byteLen,
+              maxInlineBytes: maxBytes,
+              fullOutputPath: spillPath,
+              preview: serialized.slice(0, Math.min(2000, maxBytes))
+          };
 
     return {
         content: [
