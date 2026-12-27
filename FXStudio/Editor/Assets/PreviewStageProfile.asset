@@ -1,0 +1,208 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfbf745be51ab0543a75797575ad592c, type: 3}
+  m_Name: PreviewStageProfile
+  m_EditorClassIdentifier: FxStudio.Editor::FxStudio.Editor.Staging.PreviewStageProfile
+  FloorSizeMeters: 24
+  TopDownIsoPitchDegrees: 48
+  TopDownIsoYawDegrees: 45
+  EwnsPitchDegrees: 32
+  PlayerPovPitchDegrees: 24
+  ShowcasePitchDegrees: 28
+  ShowcaseYawDegrees: 38
+  ShowcaseFov: 46
+  DefaultCameraDistance: 8
+  PerspectiveFov: 34
+  OrthoHalfHeight: 4.5
+  FocusOffset: {x: 0, y: 0.75, z: 0}
+  DefaultFramingMode: 0
+  AutoFrameSafetyMargin: 0.18
+  AutoFrameMinDistance: 3.5
+  AutoFrameMaxDistance: 32
+  AutoFrameAllowVerticalSkyPierce: 1
+  AutoFrameMaxVerticalFitHeight: 4.2
+  DefaultAntiAliasing: 1
+  EnablePostProcessing: 1
+  EnableBloom: 1
+  EnableAcesTonemapping: 1
+  DefaultBloomScatter: 0.52
+  CasterLocalPosition: {x: 0, y: 0, z: 0}
+  TargetLocalPosition: {x: 0, y: 0, z: 1.9}
+  CasterMatteColor: {r: 0.54, g: 0.57, b: 0.61, a: 1}
+  TargetMatteColor: {r: 0.44, g: 0.42, b: 0.46, a: 1}
+  NeutralStudio:
+    BackgroundColor: {r: 0.035, g: 0.04, b: 0.052, a: 1}
+    FloorBaseColor: {r: 0.05, g: 0.056, b: 0.072, a: 1}
+    FloorGridColor: {r: 0.125, g: 0.14, b: 0.175, a: 1}
+    FloorSubGridColor: {r: 0.078, g: 0.088, b: 0.11, a: 1}
+    FloorAxisColor: {r: 0.18, g: 0.205, b: 0.255, a: 1}
+    FloorRingColor: {r: 0.22, g: 0.275, b: 0.36, a: 1}
+    KeyLightColor: {r: 1, g: 0.98, b: 0.95, a: 1}
+    KeyLightIntensity: 1.25
+    KeyLightEuler: {x: 52, y: 32, z: 0}
+    FillLightColor: {r: 0.62, g: 0.74, b: 0.94, a: 1}
+    FillLightIntensity: 0.45
+    AmbientLightColor: {r: 0.14, g: 0.16, b: 0.2, a: 1}
+    BloomIntensity: 0.44
+    BloomThreshold: 0.9
+    BloomScatter: 0.52
+    FloorReflectivity: 0
+    FloorSmoothness: 0.3
+    FloorGridOpacity: 0.38
+    ArenaCircleRadius: 0
+    VignetteIntensity: 0
+    FloorStonePattern: 0
+    ReceiveRealtimeShadows: 1
+    PreferredFov: 0
+    AmbientSkyColor: {r: 0, g: 0, b: 0, a: 0}
+    AmbientGroundColor: {r: 0, g: 0, b: 0, a: 0}
+  DarkDungeon:
+    BackgroundColor: {r: 0.024, g: 0.028, b: 0.04, a: 1}
+    FloorBaseColor: {r: 0.038, g: 0.044, b: 0.06, a: 1}
+    FloorGridColor: {r: 0.105, g: 0.12, b: 0.155, a: 1}
+    FloorSubGridColor: {r: 0.062, g: 0.072, b: 0.095, a: 1}
+    FloorAxisColor: {r: 0.155, g: 0.18, b: 0.23, a: 1}
+    FloorRingColor: {r: 0.205, g: 0.26, b: 0.345, a: 1}
+    KeyLightColor: {r: 0.84, g: 0.88, b: 1, a: 1}
+    KeyLightIntensity: 0.75
+    KeyLightEuler: {x: 58, y: 25, z: 0}
+    FillLightColor: {r: 0.42, g: 0.52, b: 0.76, a: 1}
+    FillLightIntensity: 0.28
+    AmbientLightColor: {r: 0.08, g: 0.09, b: 0.13, a: 1}
+    BloomIntensity: 0.48
+    BloomThreshold: 0.86
+    BloomScatter: 0.54
+    FloorReflectivity: 0
+    FloorSmoothness: 0.28
+    FloorGridOpacity: 0.32
+    ArenaCircleRadius: 0
+    VignetteIntensity: 0
+  BrightDaylight:
+    BackgroundColor: {r: 0.42, g: 0.5, b: 0.6, a: 1}
+    FloorBaseColor: {r: 0.34, g: 0.35, b: 0.36, a: 1}
+    FloorGridColor: {r: 0.46, g: 0.48, b: 0.5, a: 1}
+    FloorSubGridColor: {r: 0.38, g: 0.39, b: 0.41, a: 1}
+    FloorAxisColor: {r: 0.56, g: 0.58, b: 0.6, a: 1}
+    FloorRingColor: {r: 0.65, g: 0.7, b: 0.76, a: 1}
+    KeyLightColor: {r: 1, g: 0.96, b: 0.88, a: 1}
+    KeyLightIntensity: 2
+    KeyLightEuler: {x: 48, y: 40, z: 0}
+    FillLightColor: {r: 0.75, g: 0.86, b: 1, a: 1}
+    FillLightIntensity: 0.8
+    AmbientLightColor: {r: 0.4, g: 0.44, b: 0.48, a: 1}
+    BloomIntensity: 0.3
+    BloomThreshold: 1.05
+    BloomScatter: 0.5
+    FloorReflectivity: 0
+    FloorSmoothness: 0.25
+    FloorGridOpacity: 0.65
+    ArenaCircleRadius: 0
+    VignetteIntensity: 0
+  CinematicArena:
+    BackgroundColor: {r: 0.018, g: 0.022, b: 0.032, a: 1}
+    FloorBaseColor: {r: 0.034, g: 0.04, b: 0.054, a: 1}
+    FloorGridColor: {r: 0.09, g: 0.106, b: 0.14, a: 1}
+    FloorSubGridColor: {r: 0.054, g: 0.064, b: 0.085, a: 1}
+    FloorAxisColor: {r: 0.14, g: 0.165, b: 0.215, a: 1}
+    FloorRingColor: {r: 0.24, g: 0.31, b: 0.42, a: 1}
+    KeyLightColor: {r: 0.88, g: 0.92, b: 1, a: 1}
+    KeyLightIntensity: 0.92
+    KeyLightEuler: {x: 54, y: 28, z: 0}
+    FillLightColor: {r: 0.36, g: 0.48, b: 0.72, a: 1}
+    FillLightIntensity: 0.38
+    AmbientLightColor: {r: 0.07, g: 0.085, b: 0.12, a: 1}
+    BloomIntensity: 0.46
+    BloomThreshold: 0.88
+    BloomScatter: 0.54
+    FloorReflectivity: 0.48
+    FloorSmoothness: 0.68
+    FloorGridOpacity: 0.22
+    ArenaCircleRadius: 4.2
+    VignetteIntensity: 0.22
+    FloorStonePattern: 0
+    ReceiveRealtimeShadows: 1
+    PreferredFov: 0
+    AmbientSkyColor: {r: 0, g: 0, b: 0, a: 0}
+    AmbientGroundColor: {r: 0, g: 0, b: 0, a: 0}
+  VoidShowcase:
+    BackgroundColor: {r: 0.012, g: 0.02, b: 0.047, a: 1}
+    FloorBaseColor: {r: 0.016, g: 0.022, b: 0.04, a: 1}
+    FloorGridColor: {r: 0.04, g: 0.06, b: 0.11, a: 1}
+    FloorSubGridColor: {r: 0.025, g: 0.036, b: 0.068, a: 1}
+    FloorAxisColor: {r: 0.06, g: 0.09, b: 0.16, a: 1}
+    FloorRingColor: {r: 0.11, g: 0.16, b: 0.28, a: 1}
+    KeyLightColor: {r: 0.7, g: 0.78, b: 0.96, a: 1}
+    KeyLightIntensity: 0.35
+    KeyLightEuler: {x: 54, y: 28, z: 0}
+    FillLightColor: {r: 0.32, g: 0.42, b: 0.68, a: 1}
+    FillLightIntensity: 0.14
+    AmbientLightColor: {r: 0.04, g: 0.05, b: 0.09, a: 1}
+    BloomIntensity: 0.46
+    BloomThreshold: 0.85
+    BloomScatter: 0.56
+    FloorReflectivity: 0.55
+    FloorSmoothness: 0.78
+    FloorGridOpacity: 0
+    ArenaCircleRadius: 0
+    VignetteIntensity: 0.26
+  StylizedGlow:
+    BackgroundColor: {r: 0.039, g: 0.051, b: 0.078, a: 1}
+    FloorBaseColor: {r: 0.063, g: 0.075, b: 0.11, a: 1}
+    FloorGridColor: {r: 0.11, g: 0.13, b: 0.18, a: 1}
+    FloorSubGridColor: {r: 0.078, g: 0.092, b: 0.13, a: 1}
+    FloorAxisColor: {r: 0.165, g: 0.195, b: 0.265, a: 1}
+    FloorRingColor: {r: 0.24, g: 0.3, b: 0.42, a: 1}
+    KeyLightColor: {r: 0.86, g: 0.9, b: 1, a: 1}
+    KeyLightIntensity: 0.65
+    KeyLightEuler: {x: 52, y: 32, z: 0}
+    FillLightColor: {r: 0.45, g: 0.56, b: 0.82, a: 1}
+    FillLightIntensity: 0.3
+    AmbientLightColor: {r: 0.06, g: 0.075, b: 0.11, a: 1}
+    BloomIntensity: 0.72
+    BloomThreshold: 0.5
+    BloomScatter: 0.48
+    FloorReflectivity: 0.18
+    FloorSmoothness: 0.46
+    FloorGridOpacity: 0.24
+    ArenaCircleRadius: 0
+    VignetteIntensity: 0.16
+    FloorStonePattern: 0
+    ReceiveRealtimeShadows: 0
+    PreferredFov: 0
+    AmbientSkyColor: {r: 0, g: 0, b: 0, a: 0}
+    AmbientGroundColor: {r: 0, g: 0, b: 0, a: 0}
+  MatteStoneArena:
+    BackgroundColor: {r: 0.11, g: 0.13, b: 0.165, a: 1}
+    FloorBaseColor: {r: 0.25, g: 0.27, b: 0.31, a: 1}
+    FloorGridColor: {r: 0.31, g: 0.34, b: 0.39, a: 1}
+    FloorSubGridColor: {r: 0.27, g: 0.295, b: 0.34, a: 1}
+    FloorAxisColor: {r: 0.36, g: 0.4, b: 0.46, a: 1}
+    FloorRingColor: {r: 0.42, g: 0.47, b: 0.55, a: 1}
+    KeyLightColor: {r: 1, g: 0.9451, b: 0.8627, a: 1}
+    KeyLightIntensity: 2.0
+    KeyLightEuler: {x: 52, y: 32, z: 0}
+    FillLightColor: {r: 0.36, g: 0.58, b: 0.9, a: 1}
+    FillLightIntensity: 1.05
+    AmbientLightColor: {r: 0.32, g: 0.34, b: 0.38, a: 1}
+    BloomIntensity: 0.12
+    BloomThreshold: 1.15
+    BloomScatter: 0.45
+    FloorReflectivity: 0
+    FloorSmoothness: 0.08
+    FloorGridOpacity: 0.18
+    ArenaCircleRadius: 0
+    VignetteIntensity: 0.04
+    FloorStonePattern: 1
+    ReceiveRealtimeShadows: 1
+    PreferredFov: 44
+    AmbientSkyColor: {r: 0.5333, g: 0.6588, b: 0.85, a: 1}
+    AmbientGroundColor: {r: 0.149, g: 0.1255, b: 0.102, a: 1}

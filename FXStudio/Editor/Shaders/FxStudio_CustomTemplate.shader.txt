@@ -1,0 +1,224 @@
+Shader "__FX_SHADER_NAME__" {
+    Properties {
+        _CoreColor ("Core Hot Color", Color) = (1.0, 0.95, 0.85, 1.0)
+        _MidColor ("Mid Body Color", Color) = (0.35, 0.78, 1.0, 1.0)
+        _EdgeColor ("Edge Shadow Color", Color) = (0.10, 0.25, 0.65, 1.0)
+        _GroundTint ("Ground Tint", Color) = (0.35, 0.78, 1.0, 1.0)
+        _AccentCoolColor ("Accent Cool Color", Color) = (0.22, 0.74, 0.97, 1.0)
+        _AccentHotColor ("Accent Hot Color", Color) = (0.99, 0.88, 0.28, 1.0)
+        _HdrIntensity ("HDR Intensity", Float) = 2.2
+        _Alpha ("Alpha", Range(0.0, 2.0)) = 1.0
+        _AlphaCutoff ("Alpha Cutoff", Range(0.0, 0.95)) = 0.0
+        _FxTime ("FX Time", Float) = 0.0
+        _FxProgress ("Progress", Range(0.0, 1.0)) = 0.0
+        _FxCharge ("FX Charge", Range(0.0, 1.0)) = 0.0
+        _FxChannels ("FX Channels", Vector) = (0, 0, 0, 0)
+        _FxDimensions ("Dimensions", Vector) = (1, 1, 1, 0)
+        _FloorWorldY ("Floor Clip World Y", Float) = -1000.0
+        _FloorFadeHeight ("Floor Fade Height", Range(0.0, 4.0)) = __FX_DEFAULT_FLOOR_FADE_HEIGHT__
+        _ShapeTex ("Custom Shape Mask", 2D) = "white" {}
+        _UseCustomShape ("Use Custom Shape", Float) = 0.0
+        _ShapeAccentStrength ("Shape Accent Strength", Range(0.0, 3.0)) = 0.5
+        _ShapeTex2 ("Secondary Shape Mask", 2D) = "white" {}
+        _UseCustomShape2 ("Use Secondary Shape", Float) = 0.0
+        _Shape2AccentStrength ("Shape 2 Accent Strength", Range(0.0, 3.0)) = 0.5
+        _TightUvBounds ("Tight UV Bounds", Vector) = (0, 0, 1, 1)
+        _NoiseScale ("Noise Scale", Float) = 4.0
+        _ScrollSpeedU ("Scroll Speed U", Float) = 0.35
+        _ScrollSpeed ("Scroll Speed V", Float) = 1.2
+        _ErosionAmount ("Erosion Amount", Range(0.0, 1.0)) = 0.0
+        _Softness ("Softness", Float) = 0.08
+        _FlowStrength ("Flow Strength", Float) = 0.0
+        _FlowSpeed ("Flow Speed", Float) = 1.0
+        _DepthFadeDistance ("Depth Fade Distance", Float) = 0.25
+        _ShapeType ("Shape Type", Float) = 0.0
+        _WipeMode ("Wipe Mode", Float) = 0.0
+        _RingRadius ("Ring Radius", Range(0.0, 1.5)) = 0.90
+        _RingThickness ("Ring Thickness", Range(0.004, 0.5)) = 0.08
+        _ConeAngleRad ("Cone Half-Angle Rad", Float) = 0.523599
+        _FresnelPower ("Fresnel Power", Range(0.4, 6.0)) = 2.2
+        _DarkCoreContrast ("Dark Core Contrast", Range(0.0, 1.0)) = 0.0
+        _SweepStart ("Sweep Start", Range(0.0, 1.0)) = 0.0
+        _SweepEnd ("Sweep End", Range(0.0, 1.0)) = 1.0
+        _SweepSoftness ("Sweep Softness", Range(0.005, 0.4)) = 0.06
+        _UvClipAxis ("UV Clip Axis", Float) = 0.0
+        _UvWrapMode ("UV Wrap Mode", Float) = 0.0
+        _UvTilingScroll ("UV Tiling Scroll", Vector) = (1, 1, 0, 0)
+        _UvSwirlWarp ("UV Swirl Warp", Float) = 0.0
+        _CustomParams ("Custom Params", Vector) = (0, 0, 0, 0)
+        _BillboardMode ("Billboard Mode", Float) = 0.0
+        _BillboardRoll ("Billboard Roll Rad", Float) = 0.0
+        _InstanceColor ("Instance Color", Color) = (1, 1, 1, 1)
+        _InstanceData ("Instance Data", Vector) = (0, 0, 0, 0)
+        __FX_USER_PROPERTIES__
+        [Enum(UnityEngine.Rendering.CullMode)] _CullMode ("Cull Mode", Float) = __FX_DEFAULT_CULL__
+        [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Src Blend", Float) = __FX_DEFAULT_SRC_BLEND__
+        [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst Blend", Float) = __FX_DEFAULT_DST_BLEND__
+        [Toggle] _ZWrite ("Z Write", Float) = __FX_DEFAULT_ZWRITE__
+    }
+
+    SubShader {
+        __FX_SUBSHADER_LOD__
+        Tags {
+            "RenderType" = "__FX_RENDER_TYPE__"
+            "Queue" = "__FX_RENDER_QUEUE__"
+            "RenderPipeline" = "UniversalPipeline"
+            "IgnoreProjector" = "True"
+        }
+
+        Pass {
+            Name "FxStudioCustomForward"
+            Blend __FX_BLEND_STATE__
+            BlendOp __FX_BLEND_OP_STATE__
+            ColorMask __FX_COLOR_MASK_STATE__
+            Offset __FX_OFFSET_STATE__
+            ZWrite __FX_ZWRITE_STATE__
+            ZTest __FX_ZTEST_STATE__
+            Cull __FX_CULL_STATE__
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 3.5
+            #pragma multi_compile_instancing
+            __FX_SHADER_DEFINES__
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            __FX_DEPTH_OPAQUE_INCLUDES__
+            #include "Assets/External/FxStudio/Runtime/Shaders/FxStudio_CustomTypes.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                FX_STANDARD_MATERIAL_CBUFFER_FIELDS
+                __FX_USER_CBUFFER__
+            CBUFFER_END
+
+            #include "Assets/External/FxStudio/Runtime/Shaders/FxStudio_CustomStdLib.hlsl"
+
+            __FX_USER_ALIAS_MACROS__
+            __FX_CUSTOM_HLSL__
+            __FX_USER_ALIAS_UNDEFS__
+
+            Varyings Vert(Attributes input) {
+                Varyings output;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, output);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+
+                float3 posOS = input.positionOS.xyz;
+                float3 safeNormalOS = FxSafeNormalize(input.normalOS, float3(0.0, 1.0, 0.0));
+                float4 tangentOS = input.tangentOS;
+                float2 vertUv = input.uv;
+                float4 vertUv2 = input.uv2;
+                float4 vertUv3 = input.uv3;
+                half4 vertColor = (half4)input.color;
+                float4 custom0 = float4(0.0, 0.0, 0.0, 0.0);
+                float4 custom1 = float4(0.0, 0.0, 0.0, 0.0);
+
+                bool fxWsPosEdited = false;
+                bool fxWsNormalEdited = false;
+                bool fxWsTangentEdited = false;
+                float3 fxVertPosWS = float3(0.0, 0.0, 0.0);
+                float3 fxVertNormalWS = float3(0.0, 1.0, 0.0);
+                float3 fxVertTangentWS = float3(1.0, 0.0, 0.0);
+
+                __FX_VERT_CALL__
+
+                float3 posWS;
+                float4 posCS;
+                float3 normalWS;
+                float3 safeTangentWS;
+                FxTransformVertexPositionAndBasis(posOS, safeNormalOS, tangentOS, posWS, posCS, normalWS, safeTangentWS);
+
+                if (fxWsPosEdited) {
+                    posWS = fxVertPosWS;
+                    posCS = TransformWorldToHClip(posWS);
+                }
+
+                if (fxWsNormalEdited) {
+                    normalWS = FxSafeNormalize(fxVertNormalWS, float3(0.0, 1.0, 0.0));
+                }
+
+                if (fxWsTangentEdited) {
+                    safeTangentWS = FxSafeNormalize(fxVertTangentWS, float3(1.0, 0.0, 0.0));
+                }
+
+                output.positionCS = posCS;
+                output.positionWS = posWS;
+                output.positionOS = posOS;
+                output.normalOS = safeNormalOS;
+                output.normalWS = normalWS;
+                output.tangentWS = safeTangentWS;
+                output.color = (float4)vertColor;
+                output.uv = vertUv;
+                output.uv2 = vertUv2;
+                output.uv3 = vertUv3;
+                output.custom0 = custom0;
+                output.custom1 = custom1;
+                return output;
+            }
+
+            half4 Frag(Varyings input, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target {
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+
+                __FX_FLOOR_CLIP_EVAL__
+
+                half4 instColor = (half4)UNITY_ACCESS_INSTANCED_PROP(FxPerInstance, _InstanceColor);
+                half4 instData = (half4)UNITY_ACCESS_INSTANCED_PROP(FxPerInstance, _InstanceData);
+                half isArrayInst = step(0.5h, instData.w);
+
+                half effectiveAlpha = lerp(_Alpha, instColor.a, isArrayInst);
+                float effectiveProgress = lerp((float)_FxProgress, (float)instData.x, (float)isArrayInst);
+
+                float3 viewDir = FxSafeNormalize(GetWorldSpaceViewDir(input.positionWS), float3(0.0, 1.0, 0.0));
+                float3 localNormal = FxSafeNormalize(input.normalOS, float3(0.0, 1.0, 0.0));
+                float3 worldNormal = FxSafeNormalize(input.normalWS, float3(0.0, 1.0, 0.0));
+
+                #if defined(FX_FLAT_SHADING)
+                    float3 fxDpx = ddx(input.positionWS);
+                    float3 fxDpy = ddy(input.positionWS);
+                    float3 fxGeoN = cross(fxDpy, fxDpx);
+                    float fxGeoLenSq = dot(fxGeoN, fxGeoN);
+                    if (fxGeoLenSq > 1e-10) {
+                        fxGeoN *= rsqrt(fxGeoLenSq);
+                        if (dot(fxGeoN, viewDir) < 0.0) {
+                            fxGeoN = -fxGeoN;
+                        }
+                        worldNormal = fxGeoN;
+                    }
+                #endif
+
+                float3 worldTangent = FxSafeNormalize(input.tangentWS, float3(1.0, 0.0, 0.0));
+
+                __FX_FRAG_EVAL_CALL__
+
+                __FX_FRAG_COLOR_ALPHA_EXPR__
+
+                if (isArrayInst > 0.5h && instData.y > 0.5h) {
+                    finalRgb *= instColor.rgb;
+                }
+
+                __FX_DARK_CORE_CONTRAST_EXPR__
+
+                finalAlpha *= floorFade;
+                #if FX_SRC_BLEND_ONE
+                    finalRgb *= floorFade;
+                #else
+                    if (FxIsPremultipliedBlend()) {
+                        finalRgb *= floorFade;
+                    }
+                #endif
+
+                finalRgb = (half3)FxSanitizeRgb((float3)finalRgb);
+                finalAlpha = isfinite((float)finalAlpha) ? saturate(finalAlpha) : 0.0h;
+
+                if (_AlphaCutoff > 0.001h) {
+                    clip(finalAlpha - _AlphaCutoff);
+                }
+
+                __FX_FRAG_RETURN_EXPR__
+            }
+            ENDHLSL
+        }
+    }
+    __FX_OVERDRAW_SUBSHADER__
+}

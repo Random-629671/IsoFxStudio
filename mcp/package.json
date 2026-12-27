@@ -1,0 +1,23 @@
+{
+  "name": "isofx-mcp-server",
+  "version": "2.3.0",
+  "description": "Simple MCP Server bridging AI coding agents with Unity IsoFx Studio offscreen renderer and auditor.",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "stress:mock": "npm run build && node dist/stressTest.js --mock --cycles 200",
+    "stress:live": "npm run build && node dist/stressTest.js --live --cycles 200"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

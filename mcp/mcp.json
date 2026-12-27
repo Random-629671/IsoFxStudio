@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "isofx-studio": {
+      "command": "node",
+      "args": [
+        "mcp/dist/index.js"
+      ],
+      "env": {
+        "ISOFX_PROJECT_ROOT": "."
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# MCP build & dependencies
+mcp/node_modules/
+mcp/dist/
+node_modules/
+dist/
+
+# Runtime caches & spilled payloads
+.isofx/
+
+# IDE / Unity generated files
+*.meta
+*.csproj
+*.sln
+.vs/
+.idea/
+
+# OS & temp files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+codebase-bundle.md

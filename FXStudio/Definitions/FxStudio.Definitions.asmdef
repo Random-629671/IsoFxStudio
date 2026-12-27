@@ -1,0 +1,16 @@
+{
+  "name": "FxStudio.Definitions",
+  "rootNamespace": "FxStudio.Definitions",
+  "references": [
+    "FxStudio.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
