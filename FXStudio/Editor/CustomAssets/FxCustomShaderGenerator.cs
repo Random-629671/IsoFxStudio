@@ -30,6 +30,18 @@ namespace FxStudio.Editor.CustomAssets {
     }
 
     public static partial class FxCustomShaderGenerator {
+        private sealed class PreparedSnippetShader {
+            public FxCustomShaderCompileResult Result;
+            public bool ReadyForImport;
+            public bool NeedsImport;
+            public string GeneratedShaderAssetPath;
+            public string UnityShaderName;
+            public string CustomShaderId;
+            public int InsertLine1;
+            public int InsertLine2;
+            public List<SourceLineOrigin> LineOrigins;
+        }
+
         public const string TemplateAssetPath = FxStudioPaths.CustomShaderTemplateAssetPath;
         public const string LitTemplateAssetPath = FxStudioPaths.EditorShadersFolder + "/FxStudio_CustomTemplateLit.shader.txt";
         public const string CatalogAssetPath = FxStudioPaths.CustomShaderCatalogAssetPath;
@@ -365,6 +377,7 @@ namespace FxStudio.Editor.CustomAssets {
             string fxClassName,
             string bundleAssetPath,
             bool updateCatalog = true) {
+            InvalidateSnippetMetadataCache();
             var results = new List<FxCustomShaderCompileResult>();
             string normPath = (bundleAssetPath ?? string.Empty).Replace('\\', '/');
             if (string.IsNullOrWhiteSpace(fxClassName)) {
@@ -399,16 +412,40 @@ namespace FxStudio.Editor.CustomAssets {
             }
 
             int firstHeaderLine = sections[0].FirstSectionHeaderLine;
+            var prepared = new List<PreparedSnippetShader>(sections.Count);
+            var toImport = new List<string>(sections.Count);
             for (int i = 0; i < sections.Count; i++) {
                 ShaderBundleSection sec = sections[i];
-                FxCustomShaderCompileResult res = GenerateAndVerifySnippetInternal(
+                PreparedSnippetShader prep = PrepareAndWriteSnippetShader(
                     fxClassName,
                     normPath,
                     sec.SnippetName,
                     sec.Lines,
-                    updateCatalog: false,
                     bundlePreludeEndLine: firstHeaderLine - 1);
-                results.Add(res);
+                prepared.Add(prep);
+                if (prep.ReadyForImport && prep.NeedsImport && !string.IsNullOrEmpty(prep.GeneratedShaderAssetPath)) {
+                    toImport.Add(prep.GeneratedShaderAssetPath);
+                }
+            }
+
+            if (toImport.Count > 0) {
+                AssetDatabase.StartAssetEditing();
+                try {
+                    for (int i = 0; i < toImport.Count; i++) {
+                        AssetDatabase.ImportAsset(toImport[i], ImportAssetOptions.ForceUpdate);
+                    }
+                } finally {
+                    AssetDatabase.StopAssetEditing();
+                }
+            }
+
+            for (int i = 0; i < prepared.Count; i++) {
+                PreparedSnippetShader prep = prepared[i];
+                if (prep.ReadyForImport) {
+                    FinalizePreparedSnippetShader(prep, updateCatalog: false);
+                }
+
+                results.Add(prep.Result);
             }
 
             DeduplicateBundlePreludeDiagnostics(results, normPath, firstHeaderLine);
@@ -558,19 +595,54 @@ namespace FxStudio.Editor.CustomAssets {
             List<(string Text, int SourceLine)> bundleSectionLines,
             bool updateCatalog,
             int bundlePreludeEndLine = 0) {
+            InvalidateSnippetMetadataCache();
+            PreparedSnippetShader prep = PrepareAndWriteSnippetShader(
+                fxClassName,
+                snippetAssetPath,
+                snippetNameOverride,
+                bundleSectionLines,
+                bundlePreludeEndLine);
+
+            if (!prep.ReadyForImport) {
+                if (updateCatalog) {
+                    RebuildCatalogAsset(out _);
+                }
+
+                return prep.Result;
+            }
+
+            if (prep.NeedsImport) {
+                AssetDatabase.ImportAsset(
+                    prep.GeneratedShaderAssetPath,
+                    ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+            }
+
+            FinalizePreparedSnippetShader(prep, updateCatalog);
+            return prep.Result;
+        }
+
+        private static PreparedSnippetShader PrepareAndWriteSnippetShader(
+            string fxClassName,
+            string snippetAssetPath,
+            string snippetNameOverride,
+            List<(string Text, int SourceLine)> bundleSectionLines,
+            int bundlePreludeEndLine = 0) {
             var result = new FxCustomShaderCompileResult {
                 SnippetAssetPath = (snippetAssetPath ?? string.Empty).Replace('\\', '/')
+            };
+            var prep = new PreparedSnippetShader {
+                Result = result
             };
 
             if (string.IsNullOrWhiteSpace(fxClassName)) {
                 result.Errors.Add("fxClassName cannot be null or empty.");
-                return result;
+                return prep;
             }
 
             string fullSnippetPath = Path.GetFullPath(snippetAssetPath);
             if (!File.Exists(fullSnippetPath)) {
                 result.Errors.Add($"Snippet file not found: '{snippetAssetPath}'.");
-                return result;
+                return prep;
             }
 
             string fileName = Path.GetFileName(fullSnippetPath);
@@ -580,7 +652,7 @@ namespace FxStudio.Editor.CustomAssets {
             } else {
                 if (!fileName.EndsWith(SnippetExtension, StringComparison.OrdinalIgnoreCase)) {
                     result.Errors.Add($"Custom shader snippet '{snippetAssetPath}' must use extension '{SnippetExtension}' or '{BundleExtension}'.");
-                    return result;
+                    return prep;
                 }
 
                 snippetName = fileName.Substring(0, fileName.Length - SnippetExtension.Length);
@@ -588,7 +660,7 @@ namespace FxStudio.Editor.CustomAssets {
 
             if (string.IsNullOrWhiteSpace(snippetName)) {
                 result.Errors.Add($"Invalid custom shader snippet name in '{snippetAssetPath}'.");
-                return result;
+                return prep;
             }
 
             string folderName = fxClassName.Trim();
@@ -635,11 +707,7 @@ namespace FxStudio.Editor.CustomAssets {
                 bundlePreludeEndLine: bundlePreludeEndLine);
 
             if (result.Errors.Count > 0) {
-                if (updateCatalog) {
-                    RebuildCatalogAsset(out _);
-                }
-
-                return result;
+                return prep;
             }
 
             string templateSource = directives.IsLit ? LoadLitTemplateSource() : LoadTemplateSource();
@@ -660,13 +728,34 @@ namespace FxStudio.Editor.CustomAssets {
             }
 
             bool wroteFile = WriteTextIfChanged(fullGeneratedPath, shaderSource);
-            if (wroteFile || AssetDatabase.LoadAssetAtPath<Shader>(generatedShaderAssetPath) == null) {
+            prep.ReadyForImport = true;
+            prep.NeedsImport = wroteFile || AssetDatabase.LoadAssetAtPath<Shader>(generatedShaderAssetPath) == null;
+            prep.GeneratedShaderAssetPath = generatedShaderAssetPath;
+            prep.UnityShaderName = unityShaderName;
+            prep.CustomShaderId = customShaderId;
+            prep.InsertLine1 = insertLine1;
+            prep.InsertLine2 = insertLine2;
+            prep.LineOrigins = lineOrigins;
+            return prep;
+        }
+
+        private static void FinalizePreparedSnippetShader(PreparedSnippetShader prep, bool updateCatalog) {
+            FxCustomShaderCompileResult result = prep.Result;
+            string generatedShaderAssetPath = prep.GeneratedShaderAssetPath;
+            string unityShaderName = prep.UnityShaderName;
+            string customShaderId = prep.CustomShaderId;
+            int insertLine1 = prep.InsertLine1;
+            int insertLine2 = prep.InsertLine2;
+            List<SourceLineOrigin> lineOrigins = prep.LineOrigins;
+
+            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(generatedShaderAssetPath);
+            if (shader == null) {
                 AssetDatabase.ImportAsset(
                     generatedShaderAssetPath,
                     ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+                shader = AssetDatabase.LoadAssetAtPath<Shader>(generatedShaderAssetPath);
             }
 
-            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(generatedShaderAssetPath);
             if (shader == null) {
                 string importFail = $"Unity failed to import generated shader at '{generatedShaderAssetPath}'.";
                 result.Errors.Add(importFail);
@@ -681,7 +770,7 @@ namespace FxStudio.Editor.CustomAssets {
                     RebuildCatalogAsset(out _);
                 }
 
-                return result;
+                return;
             }
 
             ShaderMessage[] messages = ShaderUtil.GetShaderMessages(shader);
@@ -769,8 +858,6 @@ namespace FxStudio.Editor.CustomAssets {
             if (updateCatalog) {
                 RebuildCatalogAsset(out _);
             }
-
-            return result;
         }
 
         private static string BuildPreparedTemplate(
@@ -1592,6 +1679,7 @@ namespace FxStudio.Editor.CustomAssets {
             string fxClassName,
             string fxFolderAssetPath,
             bool updateCatalog = true) {
+            InvalidateSnippetMetadataCache();
             var results = new List<FxCustomShaderCompileResult>();
             string fullFolder = Path.GetFullPath(fxFolderAssetPath);
             if (!Directory.Exists(fullFolder)) {
@@ -1614,9 +1702,11 @@ namespace FxStudio.Editor.CustomAssets {
             var bundleCache = new Dictionary<string, List<ShaderBundleSection>>(StringComparer.OrdinalIgnoreCase);
             var bundleFirstHeaderLines = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
+            var prepared = new List<PreparedSnippetShader>(discovered.Count);
+            var toImport = new List<string>(discovered.Count);
             for (int i = 0; i < discovered.Count; i++) {
                 DiscoveredSnippetSource item = discovered[i];
-                FxCustomShaderCompileResult res;
+                PreparedSnippetShader prep;
                 if (item.IsFromBundle) {
                     if (!bundleCache.TryGetValue(item.SourceAssetPath, out List<ShaderBundleSection> sections)) {
                         string fullBundlePath = Path.GetFullPath(item.SourceAssetPath);
@@ -1632,23 +1722,45 @@ namespace FxStudio.Editor.CustomAssets {
                     int preludeEnd = bundleFirstHeaderLines.TryGetValue(item.SourceAssetPath, out int firstHdr)
                         ? firstHdr - 1
                         : 0;
-                    res = GenerateAndVerifySnippetInternal(
+                    prep = PrepareAndWriteSnippetShader(
                         fxClassName,
                         item.SourceAssetPath,
                         item.SnippetName,
                         sec != null ? sec.Lines : new List<(string Text, int SourceLine)>(),
-                        updateCatalog: false,
                         bundlePreludeEndLine: preludeEnd);
                 } else {
-                    res = GenerateAndVerifySnippetInternal(
+                    prep = PrepareAndWriteSnippetShader(
                         fxClassName,
                         item.SourceAssetPath,
                         snippetNameOverride: null,
                         bundleSectionLines: null,
-                        updateCatalog: false,
                         bundlePreludeEndLine: 0);
                 }
 
+                prepared.Add(prep);
+                if (prep.ReadyForImport && prep.NeedsImport && !string.IsNullOrEmpty(prep.GeneratedShaderAssetPath)) {
+                    toImport.Add(prep.GeneratedShaderAssetPath);
+                }
+            }
+
+            if (toImport.Count > 0) {
+                AssetDatabase.StartAssetEditing();
+                try {
+                    for (int i = 0; i < toImport.Count; i++) {
+                        AssetDatabase.ImportAsset(toImport[i], ImportAssetOptions.ForceUpdate);
+                    }
+                } finally {
+                    AssetDatabase.StopAssetEditing();
+                }
+            }
+
+            for (int i = 0; i < prepared.Count; i++) {
+                PreparedSnippetShader prep = prepared[i];
+                if (prep.ReadyForImport) {
+                    FinalizePreparedSnippetShader(prep, updateCatalog: false);
+                }
+
+                FxCustomShaderCompileResult res = prep.Result;
                 results.Add(res);
                 if (!string.IsNullOrEmpty(res.GeneratedShaderAssetPath)) {
                     expectedShaderAssetPaths.Add(res.GeneratedShaderAssetPath);

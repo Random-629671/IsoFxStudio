@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using FxStudio.Core;
 using FxStudio.Shaders;
+using UnityEditor;
 using UnityEngine.Rendering;
 
 namespace FxStudio.Editor.CustomAssets {
@@ -72,6 +73,69 @@ namespace FxStudio.Editor.CustomAssets {
 
     public static partial class FxCustomShaderGenerator {
         public const int MaxUserUniforms = 32;
+        private const double MetadataCacheStatCoalesceSeconds = 0.25;
+
+        private sealed class CachedSnippetPathEntry {
+            public bool Found;
+            public string FxFolder;
+            public string SnippetAssetPath;
+            public double VerifiedAtEditorTime;
+        }
+
+        private sealed class CachedInspectedMetadataEntry {
+            public FxInspectedSnippetMetadata Metadata;
+            public string FullSourcePath;
+            public long SourceWriteTicks;
+            public List<(string FullPath, long WriteTicks)> IncludeTicks;
+            public double VerifiedAtEditorTime;
+        }
+
+        private static readonly Dictionary<string, CachedSnippetPathEntry> s_snippetPathCache =
+            new Dictionary<string, CachedSnippetPathEntry>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, CachedInspectedMetadataEntry> s_inspectedMetadataCache =
+            new Dictionary<string, CachedInspectedMetadataEntry>(StringComparer.OrdinalIgnoreCase);
+
+        [InitializeOnLoadMethod]
+        private static void RegisterSnippetMetadataCacheCleanup() {
+            AssemblyReloadEvents.beforeAssemblyReload -= InvalidateSnippetMetadataCache;
+            AssemblyReloadEvents.beforeAssemblyReload += InvalidateSnippetMetadataCache;
+        }
+
+        public static void InvalidateSnippetMetadataCache() {
+            s_snippetPathCache.Clear();
+            s_inspectedMetadataCache.Clear();
+        }
+
+        private static bool IsCachedMetadataFresh(CachedInspectedMetadataEntry entry, double now) {
+            if (entry == null || entry.Metadata == null) {
+                return false;
+            }
+
+            if (now >= 0.0 && (now - entry.VerifiedAtEditorTime) < MetadataCacheStatCoalesceSeconds) {
+                return true;
+            }
+
+            if (string.IsNullOrEmpty(entry.FullSourcePath) || !File.Exists(entry.FullSourcePath)) {
+                return false;
+            }
+
+            if (File.GetLastWriteTimeUtc(entry.FullSourcePath).Ticks != entry.SourceWriteTicks) {
+                return false;
+            }
+
+            if (entry.IncludeTicks != null) {
+                for (int i = 0; i < entry.IncludeTicks.Count; i++) {
+                    (string incPath, long incTicks) = entry.IncludeTicks[i];
+                    long currentTicks = File.Exists(incPath) ? File.GetLastWriteTimeUtc(incPath).Ticks : 0L;
+                    if (currentTicks != incTicks) {
+                        return false;
+                    }
+                }
+            }
+
+            entry.VerifiedAtEditorTime = now;
+            return true;
+        }
 
         private static readonly string[] Volumetric3DSnippetTokens = {
             "Column",
@@ -943,6 +1007,13 @@ namespace FxStudio.Editor.CustomAssets {
             }
 
             string folderName = (fxClassName ?? string.Empty).Trim();
+            string cacheKey = $"{folderName}|{normAssetPath}|{snippetName}";
+            double now = EditorApplication.timeSinceStartup;
+            if (s_inspectedMetadataCache.TryGetValue(cacheKey, out CachedInspectedMetadataEntry cachedEntry) &&
+                IsCachedMetadataFresh(cachedEntry, now)) {
+                return cachedEntry.Metadata;
+            }
+
             string customShaderId = string.IsNullOrEmpty(folderName) ? snippetName : $"{folderName}/{snippetName}";
             string shaderName = $"{CustomShaderRegistry.CustomShaderPrefix}{customShaderId}";
             string generatedShaderPath = string.IsNullOrEmpty(folderName)
@@ -1089,6 +1160,20 @@ namespace FxStudio.Editor.CustomAssets {
             }
 
             inspected.IsValid = inspected.Errors.Count == 0;
+            var includeTicks = new List<(string FullPath, long WriteTicks)>(inspected.IncludeFullPaths.Count);
+            for (int i = 0; i < inspected.IncludeFullPaths.Count; i++) {
+                string incFull = inspected.IncludeFullPaths[i];
+                long incTicks = File.Exists(incFull) ? File.GetLastWriteTimeUtc(incFull).Ticks : 0L;
+                includeTicks.Add((incFull, incTicks));
+            }
+
+            s_inspectedMetadataCache[cacheKey] = new CachedInspectedMetadataEntry {
+                Metadata = inspected,
+                FullSourcePath = fullSnippetPath,
+                SourceWriteTicks = File.GetLastWriteTimeUtc(fullSnippetPath).Ticks,
+                IncludeTicks = includeTicks,
+                VerifiedAtEditorTime = now
+            };
             return inspected;
         }
 
@@ -1175,6 +1260,18 @@ namespace FxStudio.Editor.CustomAssets {
                 return false;
             }
 
+            string pathCacheKey = $"{(ownerTypeName ?? string.Empty).Trim()}|{resolvedKey}";
+            double now = EditorApplication.timeSinceStartup;
+            if (s_snippetPathCache.TryGetValue(pathCacheKey, out CachedSnippetPathEntry cachedPath)) {
+                bool withinCoalesce = now >= 0.0 && (now - cachedPath.VerifiedAtEditorTime) < MetadataCacheStatCoalesceSeconds;
+                if (withinCoalesce || (cachedPath.Found && !string.IsNullOrEmpty(cachedPath.SnippetAssetPath) && File.Exists(Path.GetFullPath(cachedPath.SnippetAssetPath)))) {
+                    cachedPath.VerifiedAtEditorTime = now;
+                    resolvedFxFolder = cachedPath.FxFolder;
+                    snippetAssetPath = cachedPath.SnippetAssetPath;
+                    return cachedPath.Found;
+                }
+            }
+
             int slashIdx = resolvedKey.IndexOf('/');
             string scope;
             string snippetName;
@@ -1188,17 +1285,35 @@ namespace FxStudio.Editor.CustomAssets {
 
             resolvedFxFolder = (scope ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(resolvedFxFolder) || string.IsNullOrWhiteSpace(snippetName)) {
+                s_snippetPathCache[pathCacheKey] = new CachedSnippetPathEntry {
+                    Found = false,
+                    FxFolder = resolvedFxFolder,
+                    SnippetAssetPath = string.Empty,
+                    VerifiedAtEditorTime = now
+                };
                 return false;
             }
 
             string directAssetPath = $"{FxStudioPaths.DefinitionsFolder}/{resolvedFxFolder}/{snippetName}{SnippetExtension}";
             if (File.Exists(Path.GetFullPath(directAssetPath))) {
                 snippetAssetPath = directAssetPath;
+                s_snippetPathCache[pathCacheKey] = new CachedSnippetPathEntry {
+                    Found = true,
+                    FxFolder = resolvedFxFolder,
+                    SnippetAssetPath = snippetAssetPath,
+                    VerifiedAtEditorTime = now
+                };
                 return true;
             }
 
             string folderFull = Path.GetFullPath($"{FxStudioPaths.DefinitionsFolder}/{resolvedFxFolder}");
             if (!Directory.Exists(folderFull)) {
+                s_snippetPathCache[pathCacheKey] = new CachedSnippetPathEntry {
+                    Found = false,
+                    FxFolder = resolvedFxFolder,
+                    SnippetAssetPath = string.Empty,
+                    VerifiedAtEditorTime = now
+                };
                 return false;
             }
 
@@ -1211,6 +1326,12 @@ namespace FxStudio.Editor.CustomAssets {
                 }
 
                 snippetAssetPath = ToAssetRelativePath(norm);
+                s_snippetPathCache[pathCacheKey] = new CachedSnippetPathEntry {
+                    Found = true,
+                    FxFolder = resolvedFxFolder,
+                    SnippetAssetPath = snippetAssetPath,
+                    VerifiedAtEditorTime = now
+                };
                 return true;
             }
 
@@ -1231,10 +1352,22 @@ namespace FxStudio.Editor.CustomAssets {
                     outStructuredMessages: null);
                 if (FindBundleSection(sections, snippetName) != null) {
                     snippetAssetPath = bundleAssetPath;
+                    s_snippetPathCache[pathCacheKey] = new CachedSnippetPathEntry {
+                        Found = true,
+                        FxFolder = resolvedFxFolder,
+                        SnippetAssetPath = snippetAssetPath,
+                        VerifiedAtEditorTime = now
+                    };
                     return true;
                 }
             }
 
+            s_snippetPathCache[pathCacheKey] = new CachedSnippetPathEntry {
+                Found = false,
+                FxFolder = resolvedFxFolder,
+                SnippetAssetPath = string.Empty,
+                VerifiedAtEditorTime = now
+            };
             return false;
         }
 

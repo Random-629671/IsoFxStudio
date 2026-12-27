@@ -1169,6 +1169,7 @@ namespace FxStudio.Editor.Mcp {
                 }
 
                 int processed = 0;
+                Stopwatch batchSw = Stopwatch.StartNew();
                 while (processed < 4 && TaskQueue.TryDequeue(out QueuedHttpTask task)) {
                     lock (task.SyncRoot) {
                         if (task.IsTimedOut) {
@@ -1204,6 +1205,10 @@ namespace FxStudio.Editor.Mcp {
                                 Monitor.PulseAll(task.SyncRoot);
                             }
                         }
+                    }
+
+                    if (batchSw.ElapsedMilliseconds >= 16) {
+                        break;
                     }
                 }
             } finally {

@@ -60,6 +60,8 @@ namespace FxStudio.Editor.CustomAssets {
                 return;
             }
 
+            FxCustomShaderGenerator.InvalidateSnippetMetadataCache();
+
             if (templateChanged) {
                 s_pendingTemplateChanged = true;
             }

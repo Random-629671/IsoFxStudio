@@ -1013,6 +1013,7 @@ namespace FxStudio.Editor.Mcp {
         }
 
         private static BatchExecutionSummary WriteSyncAndStaticAuditBatch(List<PlannedBatchFileWrite> planned, List<string> warnings) {
+            FxCustomShaderGenerator.InvalidateSnippetMetadataCache();
             var summary = new BatchExecutionSummary();
             if (warnings != null) {
                 summary.Warnings.AddRange(warnings);
@@ -1574,6 +1575,8 @@ namespace FxStudio.Editor.Mcp {
                         File.Delete(metaPath);
                     }
                 }
+
+                FxCustomShaderGenerator.InvalidateSnippetMetadataCache();
 
                 if (inSubfolder) {
                     if (string.Equals(extKind, "hlsl", StringComparison.Ordinal) ||
