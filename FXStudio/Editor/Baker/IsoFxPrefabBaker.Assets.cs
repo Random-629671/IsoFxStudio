@@ -220,8 +220,10 @@ namespace FxStudio.Editor.Baker {
                 importer.alphaSource = TextureImporterAlphaSource.FromInput;
                 importer.alphaIsTransparency = !spec.IsRamp;
                 importer.wrapMode = spec.IsSeamlessTile ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-                importer.filterMode = FilterMode.Bilinear;
-                importer.mipmapEnabled = false;
+                bool useMips = !spec.IsFlipbook && !spec.IsRamp;
+                importer.filterMode = useMips ? FilterMode.Trilinear : FilterMode.Bilinear;
+                importer.mipmapEnabled = useMips;
+                importer.anisoLevel = useMips ? 8 : 1;
                 importer.npotScale = TextureImporterNPOTScale.None;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.isReadable = false;

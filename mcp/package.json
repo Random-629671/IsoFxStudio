@@ -1,6 +1,6 @@
 {
   "name": "isofx-mcp-server",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Simple MCP Server bridging AI coding agents with Unity IsoFx Studio offscreen renderer and auditor.",
   "type": "module",
   "main": "dist/index.js",

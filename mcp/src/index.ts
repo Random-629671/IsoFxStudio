@@ -41,7 +41,7 @@ const bridge = new UnityBridge();
 const server = new McpServer(
     {
         name: "isofx-studio",
-        version: "2.3.0"
+        version: "2.3.1"
     },
     {
         capabilities: {

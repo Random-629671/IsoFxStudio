@@ -166,7 +166,7 @@ namespace FxStudio.Editor.Staging {
             _camera.scene = _previewScene;
             _camera.clearFlags = CameraClearFlags.SolidColor;
             _camera.nearClipPlane = 0.2f;
-            _camera.farClipPlane = 90f;
+            _camera.farClipPlane = 220f;
             _camera.allowHDR = true;
             _camera.allowMSAA = true;
             _camera.enabled = false;

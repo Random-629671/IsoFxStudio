@@ -1,6 +1,6 @@
 # IsoFx Studio MCP
 
-**`isofx-mcp-server` (`v2.3.0`)** — an open-source Model Context Protocol server and Unity 6 URP **FxStudio** authoring bridge for AI coding agents (Antigravity, Claude Code, Cursor, Codex).
+**`isofx-mcp-server` (`v2.3.1`)** — an open-source Model Context Protocol server and Unity 6 URP **FxStudio** authoring bridge for AI coding agents (Antigravity, Claude Code, Cursor, Codex).
 
 ![IsoFxPreviewWindow — Live Unity 6 URP FX Preview, Timeline & Inspector](docs/fx-preview-window.png)
 *Live `IsoFxPreviewWindow` running inside Unity 6 URP: searchable FX library, interactive 3D orbit viewport, scrubbable timeline with hit-stop markers, resizable Inspector, compact toolbar, and one-click audit/export.*
@@ -26,7 +26,7 @@ The MCP server runs on Node 18+ (TypeScript 5.7, `@modelcontextprotocol/sdk` `^1
 ```mermaid
 flowchart LR
     Agent["AI Coding Agent<br/>(Antigravity / Claude Code / Cursor / Codex)"]
-    MCP["isofx-mcp-server v2.3.0<br/>(Compact JSON · Disk Spill over 40 KB)"]
+    MCP["isofx-mcp-server v2.3.1<br/>(Compact JSON · Disk Spill over 40 KB)"]
     Router["Daemon Discovery<br/>(.isofx/daemon-state.json · 127.0.0.1:17890..17899)"]
     Daemon["Live Unity 6 URP Editor<br/>(IsoFxPreviewDaemon + IsoFxPreviewWindow)"]
     Batch["Headless Unity Batchmode<br/>(FxStudio.Editor.Mcp.IsoFxBatchmodeEntry.Execute)"]
@@ -141,7 +141,7 @@ IsoFxStudio/
 
 ## Quick Start
 
-1. Import **`IsoFxStudio-v2.3.0.unitypackage`** from [GitHub Releases](../../releases/latest) into your Unity 6 URP project (or copy `FXStudio/` into `Assets/External/FxStudio/`).
+1. Import **`IsoFxStudio-v2.3.1.unitypackage`** from [GitHub Releases](../../releases/latest) into your Unity 6 URP project (or copy `FXStudio/` into `Assets/External/FxStudio/`).
 2. Install dependencies and build the MCP server (Node 18+):
 
 ```bash
@@ -186,26 +186,28 @@ All 16 FxStudio runs below follow a **strict one-shot protocol**: a single promp
 
 | Model Tier × Skill | Simple Prompt (Zero-Info) | Detailed Prompt (Visual Only) |
 | :--- | :--- | :--- |
-| **Small** (`Helium Low` / `Haiku 5.5 High` tier) · Skill Off | **#1** `HealSanctuaryPulseFx1` — _TBD_ (`docs/benchmarks/`) | **#2** `HealSanctuaryPulseFx2` — _TBD_ (`docs/benchmarks/`) |
-| **Small** (`Helium Low` / `Haiku 5.5 High` tier) · Skill On | **#3** `HealSanctuaryPulseFx3` — _TBD_ (`docs/benchmarks/`) | **#4** `HealSanctuaryPulseFx4` — _TBD_ (`docs/benchmarks/`) |
-| **Frontier** (`Neon High`) · Skill Off | **#5** `HealSanctuaryPulseFx5` — _TBD_ (`docs/benchmarks/`) | **#6** `HealSanctuaryPulseFx6` — _TBD_ (`docs/benchmarks/`) |
-| **Frontier** (`Neon High`) · Skill On | **#7** `HealSanctuaryPulseFx7` — _TBD_ (`docs/benchmarks/`) | **#8** `HealSanctuaryPulseFx8` — _TBD_ (`docs/benchmarks/`) |
+| **Small** (`Helium Low` / `Haiku 5.5 High` tier) · Skill Off | **#1** `HealSanctuaryPulseFx1`<br/>![HealSanctuaryPulseFx1](docs/benchmarks/heal_sanctuary_pulse_1.gif) | **#2** `HealSanctuaryPulseFx2`<br/>![HealSanctuaryPulseFx2](docs/benchmarks/heal_sanctuary_pulse_2.gif) |
+| **Small** (`Helium Low` / `Haiku 5.5 High` tier) · Skill On | **#3** `HealSanctuaryPulseFx3`<br/>![HealSanctuaryPulseFx3](docs/benchmarks/heal_sanctuary_pulse_3.gif) | **#4** `HealSanctuaryPulseFx4`<br/>![HealSanctuaryPulseFx4](docs/benchmarks/heal_sanctuary_pulse_4.gif) |
+| **Frontier** (`Neon High`) · Skill Off | **#5** `HealSanctuaryPulseFx5`<br/>![HealSanctuaryPulseFx5](docs/benchmarks/heal_sanctuary_pulse_5.gif) | **#6** `HealSanctuaryPulseFx6`<br/>![HealSanctuaryPulseFx6](docs/benchmarks/heal_sanctuary_pulse_6.gif) |
+| **Frontier** (`Neon High`) · Skill On | **#7** `HealSanctuaryPulseFx7`<br/>![HealSanctuaryPulseFx7](docs/benchmarks/heal_sanctuary_pulse_7.gif) | **#8** `HealSanctuaryPulseFx8`<br/>![HealSanctuaryPulseFx8](docs/benchmarks/heal_sanctuary_pulse_8.gif) |
 
 ### Grid B — Complex FX (`VoidMeteorCataclysmFx1..8`, 8 One-Shots): `Model × Skill × Prompt`
 
 | Model Tier × Skill | Simple Prompt (Zero-Info) | Detailed Prompt (Visual Only) |
 | :--- | :--- | :--- |
-| **Small** (`Helium Low` / `Haiku 5.5 High` tier) · Skill Off | **#1** `VoidMeteorCataclysmFx1` — _TBD_ (`docs/benchmarks/`) | **#2** `VoidMeteorCataclysmFx2` — _TBD_ (`docs/benchmarks/`) |
-| **Small** (`Helium Low` / `Haiku 5.5 High` tier) · Skill On | **#3** `VoidMeteorCataclysmFx3` — _TBD_ (`docs/benchmarks/`) | **#4** `VoidMeteorCataclysmFx4` — _TBD_ (`docs/benchmarks/`) |
-| **Frontier** (`Neon High`) · Skill Off | **#5** `VoidMeteorCataclysmFx5` — _TBD_ (`docs/benchmarks/`) | **#6** `VoidMeteorCataclysmFx6` — _TBD_ (`docs/benchmarks/`) |
-| **Frontier** (`Neon High`) · Skill On | **#7** `VoidMeteorCataclysmFx7` — _TBD_ (`docs/benchmarks/`) | **#8** `VoidMeteorCataclysmFx8` — _TBD_ (`docs/benchmarks/`) |
+| **Small** (`Helium Low` / `Haiku 5.5 High` tier) · Skill Off | **#1** `VoidMeteorCataclysmFx1`<br/>![VoidMeteorCataclysmFx1](docs/benchmarks/void_meteor_cataclysm_1.gif) | **#2** `VoidMeteorCataclysmFx2`<br/>![VoidMeteorCataclysmFx2](docs/benchmarks/void_meteor_cataclysm_2.gif) |
+| **Small** (`Helium Low` / `Haiku 5.5 High` tier) · Skill On | **#3** `VoidMeteorCataclysmFx3`<br/>![VoidMeteorCataclysmFx3](docs/benchmarks/void_meteor_cataclysm_3.gif) | **#4** `VoidMeteorCataclysmFx4`<br/>![VoidMeteorCataclysmFx4](docs/benchmarks/void_meteor_cataclysm_4.gif) |
+| **Frontier** (`Neon High`) · Skill Off | **#5** `VoidMeteorCataclysmFx5`<br/>![VoidMeteorCataclysmFx5](docs/benchmarks/void_meteor_cataclysm_5.gif) | **#6** `VoidMeteorCataclysmFx6`<br/>![VoidMeteorCataclysmFx6](docs/benchmarks/void_meteor_cataclysm_6.gif) |
+| **Frontier** (`Neon High`) · Skill On | **#7** `VoidMeteorCataclysmFx7`<br/>![VoidMeteorCataclysmFx7](docs/benchmarks/void_meteor_cataclysm_7.gif) | **#8** `VoidMeteorCataclysmFx8`<br/>![VoidMeteorCataclysmFx8](docs/benchmarks/void_meteor_cataclysm_8.gif) |
 
-### Grid C — Three.js Reference & Port (Optional Reference Slots)
+### Grid C — External Three.js → FxStudio Ports (Clean-Room MCP-Only)
 
-| Reference Track | Source / Target | Media Slot |
+Both ports below were generated by isolated clean-room agents (`Gemini Helium High`) using **only `isofxstudio` MCP tools** (zero workspace file reads, zero existing FX references, zero manual edits).
+
+| FX Port | Original Three.js Credit | Preview |
 | :--- | :--- | :--- |
-| **Standalone Three.js Reference** | 1–2 single-file Three.js/GLSL reference renders | _TBD_ (`docs/benchmarks/`) |
-| **External Three.js → FxStudio Port** | Side-by-side port comparison in Unity 6 URP FxStudio | _TBD_ (`docs/benchmarks/`) |
+| **Xianxia Sword Rain** (`xianxia_sword_rain_c_h` · 8.5s · 18 custom shaders) | Original `xianxia-sword-rain.js` by **00GameDevs (`@00vchannel`)** (MIT License) · Three.js authors (MIT) | ![Xianxia Sword Rain](docs/benchmarks/xianxia_sword_rain_c_h.gif) |
+| **Energy Tornado** (`energy_tornado_c_h` · 6.5s · 17 custom shaders) | Original `energy-tornado.js` by **00GameDevs (`@00vchannel`)** (MIT License) · Three.js authors (MIT) | ![Energy Tornado](docs/benchmarks/energy_tornado_c_h.gif) |
 
 <details>
 <summary><strong>Benchmark Prompt Pack (Exact Verbatim Prompts)</strong></summary>
@@ -303,3 +305,12 @@ All 16 FxStudio runs below follow a **strict one-shot protocol**: a single promp
 
 - [`SKILL.md`](SKILL.md) — Concise agent authoring skill and modular guides (`references/01..04.md`).
 - [`AUTHORING.md`](AUTHORING.md) — Complete technical reference for FxStudio C# definitions, HLSL shader bundles, procedural meshes, and simulation audits.
+
+---
+
+## Credits & Third-Party Licenses
+
+The two Grid C port previews (**Xianxia Sword Rain** and **Energy Tornado**) are Unity 6 URP FxStudio ports recreated from original Three.js VFX assets:
+
+- **Original VFX (`xianxia-sword-rain.js`, `energy-tornado.js`)**: **00GameDevs (`@00vchannel`)** — Copyright (c) 2026 00GameDevs (`@00vchannel`), licensed under the **MIT License**.
+- **Third-party dependency (`three`)**: **Three.js authors** — Copyright © 2010–2026 three.js authors, licensed under the **MIT License**.

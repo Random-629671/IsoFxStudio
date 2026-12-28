@@ -66,9 +66,9 @@ namespace FxStudio.Editor.Staging {
         }
 
         private const float MinCameraDistance = 2.0f;
-        private const float MaxCameraDistance = 36.0f;
+        private const float MaxCameraDistance = 96.0f;
         private const int MinViewportPixels = 128;
-        private const int MaxInteractiveViewportPixels = 768;
+        private const int MaxInteractiveViewportPixels = 1280;
         private const float DefaultLeftPaneWidth = 240f;
         private const float MinLeftPaneWidth = 150f;
         private const float MaxLeftPaneWidth = 460f;
@@ -1395,7 +1395,8 @@ namespace FxStudio.Editor.Staging {
                     _framingMode = FxCameraFramingMode.FixedDistance;
                 }
 
-                _cameraDistance = Mathf.Clamp(_cameraDistance + evt.delta.y * 0.35f, MinCameraDistance, MaxCameraDistance);
+                float zoomStep = Mathf.Max(0.35f, _cameraDistance * 0.05f);
+                _cameraDistance = Mathf.Clamp(_cameraDistance + evt.delta.y * zoomStep, MinCameraDistance, MaxCameraDistance);
                 _needsRender = true;
                 UpdateBackgroundWakeState();
                 evt.Use();

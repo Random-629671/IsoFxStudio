@@ -241,15 +241,17 @@ namespace FxStudio.Shapes {
                 PaddedTightUvBounds = paddedBounds
             };
 
-            var texture = new Texture2D(texWidth, texHeight, TextureFormat.RGBA32, mipChain: false, linear: true) {
+            bool useMips = !spec.IsFlipbook;
+            var texture = new Texture2D(texWidth, texHeight, TextureFormat.RGBA32, mipChain: useMips, linear: true) {
                 name = $"FxStudio_Shape2D_{spec.Name}",
                 wrapMode = spec.IsSeamlessTile ? TextureWrapMode.Repeat : TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear,
+                filterMode = useMips ? FilterMode.Trilinear : FilterMode.Bilinear,
+                anisoLevel = useMips ? 8 : 1,
                 hideFlags = HideFlags.HideAndDontSave
             };
 
             texture.SetPixels32(pixels);
-            texture.Apply(updateMipmaps: false, makeNoLongerReadable: !readable);
+            texture.Apply(updateMipmaps: useMips, makeNoLongerReadable: !readable);
             return texture;
         }
 

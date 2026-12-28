@@ -27,7 +27,7 @@ MonoBehaviour:
   DefaultFramingMode: 0
   AutoFrameSafetyMargin: 0.18
   AutoFrameMinDistance: 3.5
-  AutoFrameMaxDistance: 32
+  AutoFrameMaxDistance: 84
   AutoFrameAllowVerticalSkyPierce: 1
   AutoFrameMaxVerticalFitHeight: 4.2
   DefaultAntiAliasing: 1

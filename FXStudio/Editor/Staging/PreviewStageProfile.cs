@@ -118,7 +118,7 @@ namespace FxStudio.Editor.Staging {
         [Min(2.5f)]
         public float AutoFrameMinDistance = 3.5f;
         [Min(6.0f)]
-        public float AutoFrameMaxDistance = 32.0f;
+        public float AutoFrameMaxDistance = 84.0f;
         public bool AutoFrameAllowVerticalSkyPierce = true;
         [Min(2.5f)]
         public float AutoFrameMaxVerticalFitHeight = 4.2f;
@@ -365,7 +365,7 @@ namespace FxStudio.Editor.Staging {
             DefaultFramingMode = FxCameraFramingMode.AutoFitBounds;
             AutoFrameSafetyMargin = 0.18f;
             AutoFrameMinDistance = 3.5f;
-            AutoFrameMaxDistance = 32.0f;
+            AutoFrameMaxDistance = 84.0f;
             AutoFrameAllowVerticalSkyPierce = true;
             AutoFrameMaxVerticalFitHeight = 4.2f;
             DefaultAntiAliasing = StageAntiAliasingMode.Msaa4x;

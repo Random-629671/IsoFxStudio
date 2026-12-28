@@ -224,7 +224,7 @@ namespace FxStudio.Editor.Staging {
     public sealed partial class IsoStagingRig {
         private const int MaxSsaaWidth = 3840;
         private const int MaxSsaaHeight = 2160;
-        private const int MaxInteractiveViewportPixels = 768;
+        private const int MaxInteractiveViewportPixels = 1280;
         private const float StageFloorY = 0f;
         private const int FootprintPerimeterSamples = 16;
         private const float MicroFxCompactFramingMaxRadius = 2.2f;
